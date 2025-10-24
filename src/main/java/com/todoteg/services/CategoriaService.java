@@ -1,8 +1,10 @@
 package com.todoteg.services;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.todoteg.models.Producto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,12 @@ public class CategoriaService {
 
     @Transactional
     public Categoria crear(Categoria categoria) {
+        Categoria categoriaDB = categoriaRepo.findByName(categoria.getNombre());
+
+        if(categoriaDB != null) {
+            return categoria;
+        }
+
         return categoriaRepo.save(categoria);
     }
     
@@ -40,6 +48,14 @@ public class CategoriaService {
         }
         
         categoriaRepo.deleteById(id);
+    }
+
+    public Categoria buscarPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return null;
+        }
+
+        return categoriaRepo.findByName(nombre);
     }
     
     public List<Categoria> listarTodas() {

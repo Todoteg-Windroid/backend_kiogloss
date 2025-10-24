@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import com.todoteg.models.Categoria;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -156,6 +157,9 @@ public class ProductoRepoImpl implements IProductoRepo {
 
 	@Override
 	public boolean deleteById(Long id) {
+        List<Categoria> categorias = categoriaRepo.findByProductoId(id);
+        categorias.forEach(categoria -> this.removeCategoria(id, categoria.getId()));
+
 		String sql = "DELETE FROM tbl_producto WHERE id=?";
 		
 		try(Connection conn = dataSource.getConnection();

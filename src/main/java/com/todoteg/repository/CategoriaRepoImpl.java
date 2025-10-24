@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import com.todoteg.models.Producto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -46,6 +47,31 @@ public class CategoriaRepoImpl implements ICategoriaRepo{
 		
 		return categorias;
 	}
+
+    @Override
+    public Categoria findByName(String nombre) {
+        String sql = "SELECT * FROM tbl_categoria WHERE LOWER(nombre) = LOWER(?) ORDER BY id DESC";;
+
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement statement = conn.prepareStatement(sql)) {
+
+            statement.setString(1, nombre);
+
+            try(ResultSet rs = statement.executeQuery()) {
+                while(rs.next()) {
+                    Categoria categoria = new Categoria();
+                    categoria.setId(rs.getLong("id"));
+                    categoria.setNombre(rs.getString("nombre"));
+                    return categoria;
+                }
+            }
+
+        } catch(SQLException e) {
+            throw new RuntimeException("Error al buscar productos por nombre: " + e.getMessage(), e);
+        }
+
+        return null;
+    }
 
 	@Override
 	public Optional<Categoria> findById(Long id) {
