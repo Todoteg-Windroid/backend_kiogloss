@@ -2,6 +2,8 @@ package com.todoteg.models;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Producto {
 
@@ -13,8 +15,10 @@ public class Producto {
 	private LocalDateTime fechaCreacion;
 	private LocalDateTime fechaActualizacion;
 	
+	private List<Categoria> categorias;
+	
 	public Producto() {
-		
+		this.categorias = new ArrayList<>();
 	}
 	
 	
@@ -71,7 +75,12 @@ public class Producto {
 	public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
 		this.fechaActualizacion = fechaActualizacion;
 	}
-
+	public List<Categoria> getCategorias() {
+        return categorias;
+    }
+    public void setCategorias(List<Categoria> categorias) {
+        this.categorias = categorias;
+    }
 
 	@Override
 	public String toString() {

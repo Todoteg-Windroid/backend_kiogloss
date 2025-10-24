@@ -8,6 +8,7 @@ import com.todoteg.models.Producto;
 public interface IProductoRepo {
 	
 	List<Producto> findAll();
+	List<Producto> findByName(String nombre);
 	Producto save(Producto newProducto);
 	boolean update(Producto producto);
 	Optional<Producto> findById(Long id);

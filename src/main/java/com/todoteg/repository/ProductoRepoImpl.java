@@ -63,6 +63,48 @@ public class ProductoRepoImpl implements IProductoRepo{
 		
 		return productos;
 	}
+	
+	@Override
+	public List<Producto> findByName(String nombre) {
+		String sql = "SELECT * FROM tbl_producto WHERE LOWER(nombre_completo) LIKE LOWER(?) ORDER BY id DESC";
+		List<Producto> productos = new ArrayList<>();
+		
+		try(
+				Connection conn = dataSource.getConnection();
+				PreparedStatement statement = conn.prepareStatement(sql);
+			){
+			
+			statement.setString(1, "%" + nombre + "%");
+			
+			try(ResultSet rs = statement.executeQuery()){
+				
+				while(rs.next()) {
+					Producto producto = new Producto();
+					producto.setId(rs.getLong("id"));
+					producto.setNombres(rs.getString("nombre_completo"));
+					producto.setDescripcion(rs.getString("descripcion_completa"));
+					producto.setPrecio(rs.getBigDecimal("precio"));
+			        producto.setStock(rs.getInt("stock"));
+			        
+			        Timestamp fechaCreacion = rs.getTimestamp("fecha_creacion");
+			        if(fechaCreacion != null) {
+			        	producto.setFechaCreacion(fechaCreacion.toLocalDateTime());
+			        }
+			        
+			        Timestamp fechaActualizacion = rs.getTimestamp("fecha_actualizacion");
+			        if(fechaActualizacion != null) {
+			        	producto.setFechaActualizacion(fechaActualizacion.toLocalDateTime());
+			        }
+					productos.add(producto);
+				}
+			}
+			
+		}catch(SQLException e) {
+			throw new RuntimeException("Error al buscar productos por nombre: " + e.getMessage(), e);
+		}
+		
+		return productos;
+	}
 
 	@Override
 	public Producto save(Producto newProducto) {

@@ -19,11 +19,18 @@ public class ProductoService {
     public ProductoService(IProductoRepo productoRepository) {
         this.repo = productoRepository;
     }
-	
     
     public List<Producto> Listar(){
     	
     	return repo.findAll();
+    }
+    
+    public List<Producto> buscarPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return new ArrayList<>();
+        }
+        
+        return repo.findByName(nombre);
     }
     
 	public Producto guardar(Producto producto) {
@@ -37,7 +44,7 @@ public class ProductoService {
 		
 		
 		if(!producto.isPresent()) {
-			throw new RuntimeException("No se puede actualizar. Producto con id " + id + " no encontrado.");
+			throw new EntityNotFoundException("No se puede actualizar. Producto con id " + id + " no encontrado.");
 			// return repo.save(productoArg);
 		};
 		
@@ -62,6 +69,12 @@ public class ProductoService {
 	}
 	
 	public void eliminar(Long id) {
+		Producto obj = repo.findById(id).orElse(null);
+		
+		if(obj == null) {
+			throw new EntityNotFoundException("Id no encontrado " + id);
+		}
+		
 		repo.deleteById(id);
 	}
 	
