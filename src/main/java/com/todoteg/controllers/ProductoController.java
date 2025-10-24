@@ -71,4 +71,22 @@ public class ProductoController {
 		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 	}
 	
+    @PostMapping("/{productoId}/categorias/{categoriaId}")
+    public ResponseEntity<Void> agregarCategoria(
+            @PathVariable Long productoId, 
+            @PathVariable Long categoriaId) {
+        
+        service.agregarCategoria(productoId, categoriaId);
+        return ResponseEntity.ok().build();
+    }
+    
+    @DeleteMapping("/{productoId}/categorias/{categoriaId}")
+    public ResponseEntity<Void> eliminarCategoria(
+            @PathVariable Long productoId, 
+            @PathVariable Long categoriaId) {
+        
+        service.eliminarCategoria(productoId, categoriaId);
+        return ResponseEntity.noContent().build();
+    }
+	
 }

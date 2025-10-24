@@ -12,9 +12,10 @@ import java.util.Optional;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import com.todoteg.models.Categoria;
-
+@Repository
 public class CategoriaRepoImpl implements ICategoriaRepo{
 
 	@Autowired
@@ -136,5 +137,33 @@ public class CategoriaRepoImpl implements ICategoriaRepo{
 			throw new RuntimeException("Error al eliminar categoria: " + e.getMessage(), e);
 		}
 	}
+	
+    @Override
+    public List<Categoria> findByProductoId(Long productoId) {
+        String sql = "SELECT c.* FROM tbl_categoria c " +
+                    "INNER JOIN tbl_producto_categoria pc ON c.id = pc.id_categoria " +
+                    "WHERE pc.id_producto = ?";
+        List<Categoria> categorias = new ArrayList<>();
+        
+        try(Connection conn = dataSource.getConnection();
+            PreparedStatement statement = conn.prepareStatement(sql)) {
+            
+            statement.setLong(1, productoId);
+            
+            try(ResultSet rs = statement.executeQuery()) {
+                while(rs.next()) {
+                    Categoria categoria = new Categoria();
+                    categoria.setId(rs.getLong("id"));
+                    categoria.setNombre(rs.getString("nombre"));
+                    categorias.add(categoria);
+                }
+            }
+            
+        } catch(SQLException e) {
+            throw new RuntimeException("Error al obtener categorías por producto: " + e.getMessage(), e);
+        }
+        
+        return categorias;
+    }
 
 }

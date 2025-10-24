@@ -14,4 +14,8 @@ public interface IProductoRepo {
 	Optional<Producto> findById(Long id);
 	boolean deleteById(Long id);
 	List<Producto> saveAll(List<Producto> newProductos);
+	
+	void addCategoria(Long productoId, Long categoriaId);
+	void removeCategoria(Long productoId, Long categoriaId);
+	void updateCategorias(Long productoId, List<Long> categoriaIds);
 }

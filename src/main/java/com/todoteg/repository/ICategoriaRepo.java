@@ -11,4 +11,5 @@ public interface ICategoriaRepo {
     Categoria save(Categoria categoria);
     boolean update(Categoria categoria);
     boolean deleteById(Long id);
+    List<Categoria> findByProductoId(Long productoId);
 }

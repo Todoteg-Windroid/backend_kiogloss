@@ -36,7 +36,14 @@ public class ProductoService {
 	public Producto guardar(Producto producto) {
 		producto.setFechaCreacion(LocalDateTime.now());
 		producto.setFechaActualizacion(LocalDateTime.now());
-		return repo.save(producto);
+		Producto nuevoProducto = repo.save(producto);
+		 
+		// Asociar categorías
+        if(!producto.getCategorias().isEmpty()) {
+            repo.updateCategorias(nuevoProducto.getId(), producto.getCategorias().stream().map(c->c.getId()).toList());
+        }
+        
+        return nuevoProducto;
 	}
 	
 	public Producto actualizar(Long id, Producto productoArg) {
@@ -53,6 +60,10 @@ public class ProductoService {
 		productoDb.setDescripcion(productoArg.getDescripcion());
 		productoDb.setPrecio(productoArg.getPrecio());
 		productoDb.setStock(productoArg.getStock());
+		
+		if(!productoArg.getCategorias().isEmpty()) {
+            repo.updateCategorias(productoArg.getId(), productoArg.getCategorias().stream().map(c->c.getId()).toList());
+        }
 		
 		if(repo.update(productoDb)) return productoDb;
 		
@@ -77,6 +88,14 @@ public class ProductoService {
 		
 		repo.deleteById(id);
 	}
+	
+    public void agregarCategoria(Long productoId, Long categoriaId) {
+        repo.addCategoria(productoId, categoriaId);
+    }
+    
+    public void eliminarCategoria(Long productoId, Long categoriaId) {
+        repo.removeCategoria(productoId, categoriaId);
+    }
 	
 	public List<Producto> guardarTodo(ArrayList<Producto> productos) {
 		
